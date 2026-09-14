@@ -1,7 +1,6 @@
 import sys
 import cv2
 import numpy
-from collections import deque
 
 print(cv2.__version__)
 
@@ -46,7 +45,7 @@ blur_h = 13
 canny_l = 80
 canny_h = 150
 edge_memory = None
-DECAY = 0.9
+DECAY = 1.6
 BOOST = 1.0
 DISPLAY_THRESHOLD = 0.3
 
