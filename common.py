@@ -105,11 +105,12 @@ def put_status(frame, lines):
         cv2.putText(frame, text, origin, cv2.FONT_HERSHEY_SIMPLEX, 0.6, GREEN, 2)
 
 
-def warp_page(frame, corners):
+def warp_page(frame, corners, flip=True):
     """Flatten the quad `corners` (TL, TR, BR, BL) into an upright rectangle.
 
-    The output is mirrored back, because the live feed is flipped for display
-    and a book viewed in a mirror would otherwise read backwards.
+    When `flip=True` (default), the output is mirrored back so a live feed that
+    was flipped for display does not read backwards. Set `flip=False` for
+    non-mirrored sources such as files or overhead cameras.
     Returns None if the quad is degenerate.
     """
     if corners is None:
@@ -124,7 +125,7 @@ def warp_page(frame, corners):
                       dtype=numpy.float32)
     matrix = cv2.getPerspectiveTransform(src, dst)
     page = cv2.warpPerspective(frame, matrix, (width, height))
-    return cv2.flip(page, 1)
+    return cv2.flip(page, 1) if flip else page
 
 
 def fit_in_slot(image, slot_w, slot_h, label=""):
@@ -146,14 +147,18 @@ def fit_in_slot(image, slot_w, slot_h, label=""):
     return tile
 
 
-def render_pages_panel(frame, page_corners, panel_w, panel_h):
+def render_pages_panel(frame, page_corners, panel_w, panel_h, flip=True, enhancer=None):
     """Tile the flattened pages side by side into one panel_w x panel_h image.
 
     `page_corners` is a list of (label, corners_or_None), one tile each.
     """
     slot_w = panel_w // len(page_corners)
-    tiles = [fit_in_slot(warp_page(frame, corners), slot_w, panel_h, label)
-             for label, corners in page_corners]
+    tiles = []
+    for label, corners in page_corners:
+        warped = warp_page(frame, corners, flip=flip)
+        if warped is not None and enhancer is not None:
+            warped = enhancer(warped)
+        tiles.append(fit_in_slot(warped, slot_w, panel_h, label))
     panel = numpy.hstack(tiles)
     if panel.shape[1] < panel_w:  # integer division left a few spare pixels
         panel = numpy.pad(panel, ((0, 0), (0, panel_w - panel.shape[1]), (0, 0)))
