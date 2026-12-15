@@ -1,8 +1,8 @@
 # book_scanner
 
-real-time page detection for a webcam. finds an open book or a sheet of paper in the live feed, tracks its four corners with temporal smoothing, and can split a two-page spread into separate left and right pages.
+Real-time page detection for a webcam. Finds an open book or a sheet of paper in the live feed, tracks its four corners with temporal smoothing, and can split a two-page spread into separate left and right pages.
 
-two approaches to the detection step: a **classical OpenCV pipeline** (edges and contours) and a **pretrained neural network** ([DocAligner](https://github.com/DocsaidLab/DocAligner)).
+There are two approaches to the detection step: a **classical OpenCV pipeline** (edges and contours) and a **pretrained neural network** ([DocAligner](https://github.com/DocsaidLab/DocAligner)).
 
 
 ## Quick start
